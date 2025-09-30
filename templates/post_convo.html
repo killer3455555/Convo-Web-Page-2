@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Convo - Facebook Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-image: url('/static/images/ca122d8b3718d31db39a9159e8d2f5d6.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-position: center;
+            min-height: 100vh;
+            color: #ffffff;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: -1;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px 0;
+            backdrop-filter: blur(15px);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientText 3s ease infinite;
+        }
+
+        @keyframes gradientText {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .page-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 40px;
+        }
+
+        .form-container {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            color: #ffffff;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .file-input:hover {
+            border-color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.1);
+        }
+
+        .method-toggle {
+            display: none;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #ffffff;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .stop-btn {
+            background: linear-gradient(45deg, #e74c3c 0%, #c0392b 100%);
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.4);
+        }
+
+        .stop-btn:hover {
+            box-shadow: 0 15px 40px rgba(231, 76, 60, 0.6);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .alert-error {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+
+        .task-status {
+            background: rgba(33, 150, 243, 0.2);
+            border: 1px solid rgba(33, 150, 243, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            color: #2196f3;
+        }
+
+        .task-id {
+            font-family: monospace;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .info-box {
+            background: rgba(255, 193, 7, 0.2);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 25px;
+            color: #ffc107;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .form-container {
+                padding: 25px;
+                margin: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">POST CONVO</div>
+            <div class="nav-links">
+                <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+                <a href="{{ url_for('gc_convo') }}" class="nav-link">GC Convo</a>
+                <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title">Post Convo Tool</h1>
+        <p class="page-subtitle">Automated Facebook Post Commenting System</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="form-container">
+            <div class="info-box">
+                <strong>Instructions:</strong> Upload your tokens/cookies file, comments file, enter post ID and hater name. 
+                Minimum speed is 20 seconds to avoid rate limiting.
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="action" value="start">
+                
+                <div class="form-group">
+                    <label for="threadId" class="form-label">POST ID:</label>
+                    <input type="text" 
+                           id="threadId" 
+                           name="threadId" 
+                           class="form-input" 
+                           placeholder="Enter Facebook post ID"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="kidx" class="form-label">Enter Hater Name:</label>
+                    <input type="text" 
+                           id="kidx" 
+                           name="kidx" 
+                           class="form-input" 
+                           placeholder="Enter your hater name"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="method" class="form-label">Choose Method:</label>
+                    <select class="form-select" 
+                            id="method" 
+                            name="method" 
+                            required 
+                            onchange="toggleFileInputs()">
+                        <option value="token">Token</option>
+                        <option value="cookies">Cookies</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="tokenFileDiv">
+                    <label for="tokenFile" class="form-label">Select Your Tokens File:</label>
+                    <input type="file" 
+                           class="file-input" 
+                           id="tokenFile" 
+                           name="tokenFile" 
+                           accept=".txt">
+                </div>
+
+                <div class="form-group method-toggle" id="cookiesFileDiv">
+                    <label for="cookiesFile" class="form-label">Select Your Cookies File:</label>
+                    <input type="file" 
+                           class="file-input" 
+                           id="cookiesFile" 
+                           name="cookiesFile" 
+                           accept=".txt">
+                </div>
+
+                <div class="form-group">
+                    <label for="commentsFile" class="form-label">Select Your Comments File:</label>
+                    <input type="file" 
+                           class="file-input" 
+                           id="commentsFile" 
+                           name="commentsFile" 
+                           accept=".txt" 
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="time" class="form-label">Speed in Seconds (minimum 20 seconds):</label>
+                    <input type="number" 
+                           class="form-input" 
+                           id="time" 
+                           name="time" 
+                           min="20" 
+                           value="60"
+                           required>
+                </div>
+
+                <button type="submit" class="submit-btn">Start Post Commenting</button>
+            </form>
+
+            {% if task_id %}
+            <div class="task-status">
+                <h3>Task Started Successfully!</h3>
+                <p>Task ID: <span class="task-id">{{ task_id }}</span></p>
+                <p>Your post commenting task is now running. Use the task ID above to stop it if needed.</p>
+            </div>
+            {% endif %}
+
+            {% if active_tasks %}
+            <div class="task-status">
+                <h3>Stop Running Task</h3>
+                <form method="POST" style="margin-top: 15px;">
+                    <input type="hidden" name="action" value="stop">
+                    <div class="form-group">
+                        <label for="taskId" class="form-label">Enter Task ID to Stop:</label>
+                        <input type="text" 
+                               class="form-input" 
+                               id="taskId" 
+                               name="taskId" 
+                               placeholder="Enter task ID"
+                               required>
+                    </div>
+                    <button type="submit" class="submit-btn stop-btn">Stop Task</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function toggleFileInputs() {
+            var method = document.getElementById('method').value;
+            var tokenDiv = document.getElementById('tokenFileDiv');
+            var cookiesDiv = document.getElementById('cookiesFileDiv');
+            
+            if (method === 'token') {
+                tokenDiv.style.display = 'block';
+                cookiesDiv.style.display = 'none';
+                document.getElementById('tokenFile').required = true;
+                document.getElementById('cookiesFile').required = false;
+            } else {
+                tokenDiv.style.display = 'none';
+                cookiesDiv.style.display = 'block';
+                document.getElementById('tokenFile').required = false;
+                document.getElementById('cookiesFile').required = true;
+            }
+        }
+
+        // Add file input animations
+        document.querySelectorAll('.file-input').forEach(input => {
+            input.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    this.style.borderColor = '#4caf50';
+                    this.style.background = 'rgba(76, 175, 80, 0.1)';
+                }
+            });
+        });
+
+        // Add form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const timeInput = document.getElementById('time');
+            if (parseInt(timeInput.value) < 20) {
+                e.preventDefault();
+                alert('Minimum speed is 20 seconds to avoid rate limiting!');
+                timeInput.focus();
+                return false;
+            }
+        });
+
+        // Auto-hide alerts after 5 seconds
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.style.transition = 'all 0.5s ease';
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-20px)';
+                setTimeout(() => alert.remove(), 500);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

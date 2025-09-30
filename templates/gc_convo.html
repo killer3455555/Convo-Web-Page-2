@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GC Convo - Facebook Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-image: url('/static/images/ee3eca8923ea4714dfd76a18ba29558c.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-position: center;
+            min-height: 100vh;
+            color: #ffffff;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: -1;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px 0;
+            backdrop-filter: blur(15px);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientText 3s ease infinite;
+        }
+
+        @keyframes gradientText {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .page-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 40px;
+        }
+
+        .form-container {
+            background: rgba(0, 0, 0, 0.85);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            color: #ffffff;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .file-input:hover {
+            border-color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.1);
+        }
+
+        .token-toggle {
+            display: none;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #ffffff;
+            background: linear-gradient(45deg, #4ecdc4 0%, #45b7d1 100%);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(78, 205, 196, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(78, 205, 196, 0.6);
+        }
+
+        .stop-btn {
+            background: linear-gradient(45deg, #e74c3c 0%, #c0392b 100%);
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.4);
+        }
+
+        .stop-btn:hover {
+            box-shadow: 0 15px 40px rgba(231, 76, 60, 0.6);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .alert-error {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+
+        .task-status {
+            background: rgba(33, 150, 243, 0.2);
+            border: 1px solid rgba(33, 150, 243, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            color: #2196f3;
+        }
+
+        .task-id {
+            font-family: monospace;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .info-box {
+            background: rgba(255, 193, 7, 0.2);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 25px;
+            color: #ffc107;
+            font-size: 0.9rem;
+        }
+
+        .whatsapp-link {
+            display: inline-block;
+            color: #25d366;
+            text-decoration: none;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(37, 211, 102, 0.1);
+            border-radius: 25px;
+            border: 1px solid rgba(37, 211, 102, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-link:hover {
+            background: rgba(37, 211, 102, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .footer p {
+            margin: 5px 0;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .form-container {
+                padding: 25px;
+                margin: 20px;
+            }
+            
+            .container {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">GC CONVO</div>
+            <div class="nav-links">
+                <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+                <a href="{{ url_for('post_convo') }}" class="nav-link">Post Convo</a>
+                <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title">GC Convo Tool</h1>
+        <p class="page-subtitle">Facebook Group Conversation Messaging</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="form-container">
+            <div class="info-box">
+                <strong>Instructions:</strong> Choose single token or upload token file, enter conversation UID, 
+                hater name, timing, and upload your message file. The tool will send messages continuously.
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="action" value="start">
+                
+                <div class="form-group">
+                    <label for="tokenOption" class="form-label">Select Token Option</label>
+                    <select class="form-select" 
+                            id="tokenOption" 
+                            name="tokenOption" 
+                            onchange="toggleTokenInput()" 
+                            required>
+                        <option value="single">Single Token</option>
+                        <option value="multiple">Token File</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="singleTokenInput">
+                    <label for="singleToken" class="form-label">Enter Single Token</label>
+                    <input type="text" 
+                           class="form-input" 
+                           id="singleToken" 
+                           name="singleToken"
+                           placeholder="Enter your Facebook access token">
+                </div>
+
+                <div class="form-group token-toggle" id="tokenFileInput">
+                    <label for="tokenFile" class="form-label">Choose Token File</label>
+                    <input type="file" 
+                           class="file-input" 
+                           id="tokenFile" 
+                           name="tokenFile"
+                           accept=".txt">
+                </div>
+
+                <div class="form-group">
+                    <label for="threadId" class="form-label">Enter Inbox/Convo UID</label>
+                    <input type="text" 
+                           class="form-input" 
+                           id="threadId" 
+                           name="threadId" 
+                           placeholder="Enter conversation thread ID"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="kidx" class="form-label">Enter Your Hater Name</label>
+                    <input type="text" 
+                           class="form-input" 
+                           id="kidx" 
+                           name="kidx" 
+                           placeholder="Enter your hater name"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="time" class="form-label">Enter Time (seconds)</label>
+                    <input type="number" 
+                           class="form-input" 
+                           id="time" 
+                           name="time" 
+                           min="1"
+                           value="60"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="txtFile" class="form-label">Choose Your Message File</label>
+                    <input type="file" 
+                           class="file-input" 
+                           id="txtFile" 
+                           name="txtFile" 
+                           accept=".txt"
+                           required>
+                </div>
+
+                <button type="submit" class="submit-btn">Start GC Messaging</button>
+            </form>
+
+            {% if task_id %}
+            <div class="task-status">
+                <h3>Task Started Successfully!</h3>
+                <p>Task ID: <span class="task-id">{{ task_id }}</span></p>
+                <p>Your GC messaging task is now running. Use the task ID above to stop it if needed.</p>
+            </div>
+            {% endif %}
+
+            {% if active_tasks %}
+            <div class="task-status">
+                <h3>Stop Running Task</h3>
+                <form method="POST" style="margin-top: 15px;">
+                    <input type="hidden" name="action" value="stop">
+                    <div class="form-group">
+                        <label for="taskId" class="form-label">Enter Task ID to Stop</label>
+                        <input type="text" 
+                               class="form-input" 
+                               id="taskId" 
+                               name="taskId" 
+                               placeholder="Enter task ID"
+                               required>
+                    </div>
+                    <button type="submit" class="submit-btn stop-btn">Stop Task</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="footer">
+            <p>© 2025 Coded By :- Muddassir</p>
+            <p>ALWAYS ON FIRE 🔥</p>
+            <a href="https://wa.me/+923243037456" class="whatsapp-link">
+                💬 Chat on WhatsApp
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function toggleTokenInput() {
+            var tokenOption = document.getElementById('tokenOption').value;
+            var singleInput = document.getElementById('singleTokenInput');
+            var fileInput = document.getElementById('tokenFileInput');
+            var singleToken = document.getElementById('singleToken');
+            var tokenFile = document.getElementById('tokenFile');
+            
+            if (tokenOption == 'single') {
+                singleInput.style.display = 'block';
+                fileInput.style.display = 'none';
+                singleToken.required = true;
+                tokenFile.required = false;
+            } else {
+                singleInput.style.display = 'none';
+                fileInput.style.display = 'block';
+                singleToken.required = false;
+                tokenFile.required = true;
+            }
+        }
+
+        // Add file input animations
+        document.querySelectorAll('.file-input').forEach(input => {
+            input.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    this.style.borderColor = '#4caf50';
+                    this.style.background = 'rgba(76, 175, 80, 0.1)';
+                }
+            });
+        });
+
+        // Add input focus effects
+        document.querySelectorAll('.form-input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Auto-hide alerts after 5 seconds
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.style.transition = 'all 0.5s ease';
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-20px)';
+                setTimeout(() => alert.remove(), 500);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>
